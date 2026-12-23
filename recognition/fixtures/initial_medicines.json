@@ -1,0 +1,29 @@
+[
+  {
+    "model": "recognition.medicine",
+    "pk": 1,
+    "fields": {
+      "generic_name": "paracetamol",
+      "purpose": "purpose pain reliever/fever reducer",
+      "do_not_use": "do not use if you are allergic to paracetamol or any of the inactive ingredients in this product with any other drug containing paracetamol (prescription or nonprescription). if you are not sure whether a drug contains paracetamol, ask a doctor or pharmacist."
+    }
+  },
+  {
+    "model": "recognition.medicine",
+    "pk": 2,
+    "fields": {
+      "generic_name": "ibuprofen",
+      "purpose": "purpose pain reliever/fever reducer",
+      "do_not_use": "do not use if you have ever had an allergic reaction to any other pain reliever/fever reducer right before or after heart surgery"
+    }
+  },
+  {
+    "model": "recognition.medicine",
+    "pk": 3,
+    "fields": {
+      "generic_name": "acetaminophen",
+      "purpose": "purpose pain reliever/fever reducer",
+      "do_not_use": "do not use if you are allergic to acetaminophen or any of the inactive ingredients in this product with any other drug containing acetaminophen (prescription or nonprescription). if you are not sure whether a drug contains acetaminophen, ask a doctor or pharmacist."
+    }
+  }
+]

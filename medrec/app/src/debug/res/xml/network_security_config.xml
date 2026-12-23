@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only. A physical phone reaches the backend at a LAN address
+     that cannot be known in advance, so cleartext is allowed for any host.
+     Release builds do not include this file and therefore require HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

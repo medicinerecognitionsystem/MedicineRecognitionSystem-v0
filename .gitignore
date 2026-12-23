@@ -1,0 +1,27 @@
+# Python
+.help/
+__pycache__/
+*.pyc
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Django
+staticfiles/
+*.log
+
+# Files from development
+MRS/cache/
+MRS/media/
+MRS/temp/
+
+logs/application.log
+
+# 245 MB FDA dump - regenerate with tools/extract_generic_names.py
+tools/drug-ndc.json

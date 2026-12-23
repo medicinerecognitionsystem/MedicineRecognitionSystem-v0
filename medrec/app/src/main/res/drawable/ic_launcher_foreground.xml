@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A capsule: one half the sun, the other its glow. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="45"
+        android:scaleX="1"
+        android:scaleY="1">
+        <path
+            android:fillColor="#F26A0F"
+            android:pathData="M42,52V40a12,12 0,0 1,24 0V52Z" />
+        <path
+            android:fillColor="#FFC59B"
+            android:pathData="M42,56V68a12,12 0,0 0,24 0V56Z" />
+    </group>
+</vector>

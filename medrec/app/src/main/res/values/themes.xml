@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light only, because the white is the identity. -->
+    <style name="Theme.MedRec" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/dusk</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/glow</item>
+        <item name="colorOnPrimaryContainer">@color/on_glow</item>
+        <item name="colorSecondary">@color/sun</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/haze</item>
+        <item name="colorOnSecondaryContainer">@color/on_haze</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/white</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink_muted</item>
+        <item name="colorOutlineVariant">@color/line</item>
+        <item name="colorSurfaceInverse">@color/ink_surface</item>
+        <item name="colorOnSurfaceInverse">@color/haze</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:windowBackground">@color/white</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.MedRec.Sheet</item>
+    </style>
+
+    <style name="ThemeOverlay.MedRec.Sheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <!-- Light enough to keep the live viewfinder visible above the sheet. -->
+        <item name="android:backgroundDimAmount">0.12</item>
+        <item name="bottomSheetStyle">@style/Widget.MedRec.Sheet</item>
+    </style>
+
+    <style name="Widget.MedRec.Sheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/white</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.MedRec.Sheet</item>
+    </style>
+
+    <style name="ShapeAppearance.MedRec.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">32dp</item>
+        <item name="cornerSizeTopRight">32dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- The device's own font. Hierarchy comes from size and weight first: one
+         loud line, the medicine, and text large enough to read at arm's length. -->
+    <style name="TextAppearance.MedRec.MedicineName" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.019</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.MedRec.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.MedRec.Heading" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/on_glow</item>
+    </style>
+
+    <style name="TextAppearance.MedRec.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:letterSpacing">0.006</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <!-- The full-width action of a screen or sheet. -->
+    <style name="Widget.MedRec.PrimaryButton" parent="Widget.Material3.Button.Icon">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">22dp</item>
+        <item name="iconPadding">10dp</item>
+    </style>
+
+    <!-- A round button with its icon in the exact centre. -->
+    <style name="Widget.MedRec.RoundButton" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">24dp</item>
+    </style>
+
+    <!-- Either side of the shutter. -->
+    <style name="Widget.MedRec.SideButton" parent="Widget.MedRec.RoundButton">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="backgroundTint">@color/light_button_fill</item>
+        <item name="iconTint">@color/light_button_icon</item>
+    </style>
+
+    <style name="Widget.MedRec.SpeechButton" parent="Widget.MedRec.RoundButton">
+        <item name="backgroundTint">@color/haze</item>
+        <item name="iconTint">@color/dusk</item>
+    </style>
+</resources>

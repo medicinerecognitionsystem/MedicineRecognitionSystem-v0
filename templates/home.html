@@ -1,0 +1,84 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Medicine Recognition System</title>
+    <link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml" />
+    <link rel="icon" href="{% static 'favicon.ico' %}" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}" />
+    <link rel="stylesheet" href="{% static 'app.css' %}" />
+    <script type="module" src="{% static 'app.js' %}"></script>
+  </head>
+  <body data-state="ready">
+    <svg hidden>
+      <symbol id="photo-library" viewBox="0 0 24 24">
+        <path d="M8,3H20A1,1 0,0 1,21 4V16A1,1 0,0 1,20 17H8A1,1 0,0 1,7 16V4A1,1 0,0 1,8 3Z M3,7V20A1,1 0,0 0,4 21H17 M9.5,14L12.5,10L14.5,12.5L16,11L18.5,14Z" />
+      </symbol>
+      <symbol id="scan" viewBox="0 0 24 24">
+        <path d="M4,8.5V6A2,2 0,0 1,6 4H8.5 M15.5,4H18A2,2 0,0 1,20 6V8.5 M20,15.5V18A2,2 0,0 1,18 20H15.5 M8.5,20H6A2,2 0,0 1,4 18V15.5 M8.5,12H15.5" />
+      </symbol>
+      <symbol id="warning" viewBox="0 0 24 24">
+        <path d="M10.3,4.3L2.9,17.2A2,2 0,0 0,4.6 20.2H19.4A2,2 0,0 0,21.1 17.2L13.7,4.3A2,2 0,0 0,10.3 4.3Z M12,9.5V13.2 M12,16.6V16.7" />
+      </symbol>
+      <symbol id="volume-on" viewBox="0 0 24 24">
+        <path d="M3.5,9.5V14.5H7L11.5,18.5V5.5L7,9.5Z M15,9.2A4,4 0,0 1,15 14.8 M17.8,6.5A7.8,7.8 0,0 1,17.8 17.5" />
+      </symbol>
+      <symbol id="volume-off" viewBox="0 0 24 24">
+        <path d="M3.5,9.5V14.5H7L11.5,18.5V5.5L7,9.5Z M15.5,9.5L20.5,14.5 M20.5,9.5L15.5,14.5" />
+      </symbol>
+    </svg>
+
+    <header>
+      <img src="{% static 'icon.svg' %}" alt="" width="28" height="28" />
+      <h1>Medicine <span>Recognition System</span></h1>
+    </header>
+
+    <main>
+      <div class="stage">
+        <label class="frame">
+          <input id="file" type="file" accept="image/*" tabindex="-1" aria-label="Photo" />
+          {% csrf_token %}
+          <img id="photo" alt="Your photo" hidden />
+          <span class="prompt">
+            <span class="disc"><svg><use href="#photo-library" /></svg></span>
+            <span class="drop-hint">Drop a photo</span>
+          </span>
+        </label>
+        <p id="message" role="alert" hidden></p>
+      </div>
+
+      <div class="controls">
+        <button id="choose" class="primary" type="button">
+          <svg><use href="#photo-library" /></svg>Choose a photo
+        </button>
+        <div class="progress" role="status" aria-label="Scanning"></div>
+      </div>
+    </main>
+
+    <section id="result" aria-label="Result" tabindex="-1" hidden>
+      <div id="medicines"></div>
+      <button id="again" class="primary" type="button">
+        <svg><use href="#scan" /></svg>Scan another
+      </button>
+    </section>
+
+    <template id="medicine">
+      <article>
+        <div class="heading">
+          <div>
+            <h2></h2>
+            <p class="purpose"></p>
+          </div>
+          <button class="speech" type="button"><svg><use /></svg></button>
+        </div>
+        <div class="warning">
+          <h3><svg><use href="#warning" /></svg><span></span></h3>
+          <p></p>
+        </div>
+        <p class="no-details">No label details</p>
+      </article>
+    </template>
+  </body>
+</html>

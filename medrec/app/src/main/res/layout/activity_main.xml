@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/sky"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/wordmark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="12dp"
+        android:drawablePadding="8dp"
+        android:gravity="center_vertical"
+        android:text="@string/app_name"
+        android:textAppearance="@style/TextAppearance.MedRec.Title"
+        app:drawableStartCompat="@drawable/ic_mark" />
+
+    <!-- Edge to edge with square corners, like the system camera. -->
+    <FrameLayout
+        android:id="@+id/camera"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_weight="1"
+        android:background="@android:color/black">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/preview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <np.edu.mrs.medrec.ui.ViewfinderView
+            android:id="@+id/viewfinder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/no_camera"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/haze"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:background="@drawable/disc"
+                android:importantForAccessibility="no"
+                android:padding="32dp"
+                app:srcCompat="@drawable/ic_camera_off"
+                app:tint="@color/sun" />
+
+            <TextView
+                android:id="@+id/no_camera_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:textAppearance="@style/TextAppearance.MedRec.Title" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/open_settings"
+                android:textColor="@color/dusk"
+                app:backgroundTint="@color/white" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
+        android:layout_height="84dp"
+        android:layout_marginVertical="20dp">
+
+        <FrameLayout
+            android:id="@+id/capture_bar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingHorizontal="36dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pick_photo"
+                style="@style/Widget.MedRec.SideButton"
+                android:layout_gravity="start|center_vertical"
+                android:contentDescription="@string/choose_photo"
+                app:icon="@drawable/ic_photo_library" />
+
+            <np.edu.mrs.medrec.ui.ShutterView
+                android:id="@+id/shutter"
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:layout_gravity="center" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/torch"
+                style="@style/Widget.MedRec.SideButton"
+                android:layout_gravity="end|center_vertical"
+                android:checkable="true"
+                android:contentDescription="@string/light"
+                android:visibility="gone"
+                app:icon="@drawable/ic_flashlight_off" />
+        </FrameLayout>
+
+        <!-- Takes the shutter's place when there is no camera to use. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pick_photo_wide"
+            style="@style/Widget.MedRec.PrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="16dp"
+            android:text="@string/choose_photo"
+            android:visibility="gone"
+            app:icon="@drawable/ic_photo_library" />
+    </FrameLayout>
+</LinearLayout>

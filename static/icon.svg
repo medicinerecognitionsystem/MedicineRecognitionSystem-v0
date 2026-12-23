@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+  <!-- A capsule: one half the sun, the other its glow. -->
+  <g transform="rotate(45 28 28)">
+    <path fill="#F26A0F" d="M16,26V14a12,12 0,0 1,24,0V26Z"/>
+    <path fill="#FFC59B" d="M16,30V42a12,12 0,0 0,24,0V30Z"/>
+  </g>
+</svg>

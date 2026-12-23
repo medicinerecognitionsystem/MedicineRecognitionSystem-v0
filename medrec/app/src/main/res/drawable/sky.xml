@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White overhead, the last light at the horizon. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:centerColor="#FFF8F2"
+        android:centerY="0.55"
+        android:endColor="#FFD9BC"
+        android:startColor="@color/white" />
+</shape>
