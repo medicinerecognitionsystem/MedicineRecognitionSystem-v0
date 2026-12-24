@@ -45,6 +45,7 @@ public class MedicineApiTest {
 
     /** What an upload is answered with. */
     private volatile int status = 200;
+    private volatile int homeStatus = 200;
     private volatile String body = FOUND;
     /** The token the server hands out, and the only one it accepts. */
     private volatile String token = "token-1";
@@ -84,7 +85,8 @@ public class MedicineApiTest {
         requests.add(request);
 
         if (!request.isUpload()) {
-            send(socket, 200, "Set-Cookie: csrftoken=" + token + "; Path=/; SameSite=Lax\r\n", "");
+            send(socket, homeStatus,
+                    "Set-Cookie: csrftoken=" + token + "; Path=/; SameSite=Lax\r\n", "");
         } else if (!token.equals(request.header("X-CSRFToken"))) {
             send(socket, 403, "", "<html>CSRF</html>");
         } else {
@@ -183,6 +185,18 @@ public class MedicineApiTest {
         server.close();
 
         assertEquals("Can't reach the server", failure());
+    }
+
+    @Test
+    public void theCheckReturnsTheStatusOfTheHomePage() throws Exception {
+        for (int status : new int[] {200, 302, 400, 500}) {
+            homeStatus = status;
+            assertEquals(status, api.check());
+        }
+        assertTrue(requests.get(0).head().startsWith("GET / "));
+
+        server.close();
+        assertEquals(MedicineApi.UNREACHABLE, api.check());
     }
 
     @Test

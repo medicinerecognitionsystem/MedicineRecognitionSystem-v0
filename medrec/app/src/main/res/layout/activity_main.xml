@@ -7,24 +7,47 @@
     android:background="@drawable/sky"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/wordmark"
-        android:layout_width="wrap_content"
+    <!-- The button's own space replaces most of the margins around the name. -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="12dp"
-        android:drawablePadding="8dp"
+        android:layout_marginTop="2dp"
         android:gravity="center_vertical"
-        android:text="@string/app_name"
-        android:textAppearance="@style/TextAppearance.MedRec.Title"
-        app:drawableStartCompat="@drawable/ic_mark" />
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/wordmark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:text="@string/app_name"
+            android:textAppearance="@style/TextAppearance.MedRec.Title"
+            app:drawableStartCompat="@drawable/ic_mark" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/server"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/server_address"
+            app:srcCompat="@drawable/ic_menu"
+            app:tint="@color/ink_muted" />
+    </LinearLayout>
 
     <!-- Edge to edge with square corners, like the system camera. -->
     <FrameLayout
         android:id="@+id/camera"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="6dp"
         android:layout_weight="1"
         android:background="@android:color/black">
 

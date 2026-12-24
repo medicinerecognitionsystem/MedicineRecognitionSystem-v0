@@ -17,4 +17,12 @@
     <string name="camera_failed">Camera won\'t start</string>
 
     <string name="no_label_details">No label details</string>
+
+    <string name="server_address">Update address</string>
+    <string name="server_address_label">Server\'s IP</string>
+    <string name="server_address_example" translatable="false">192.168.1.5</string>
+    <!-- Joined with no-break spaces, so if it needs a second line the example moves whole. -->
+    <string name="server_address_help">The port is 8000 unless you add one, such\u00A0as\u00A0192.168.1.5:8001</string>
+    <string name="server_address_error">Enter an address such as 192.168.1.5</string>
+    <string name="save">Save</string>
 </resources>

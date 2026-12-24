@@ -25,6 +25,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.HapticFeedbackConstantsCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.snackbar.Snackbar;
 import java.io.ByteArrayOutputStream;
@@ -80,7 +81,8 @@ public final class MainActivity extends AppCompatActivity {
         });
         views.wordmark.setText(wordmark());
 
-        scanner = new ViewModelProvider(this).get(ScannerViewModel.class);
+        scanner = new ViewModelProvider(this, ScannerViewModel.FACTORY)
+                .get(ScannerViewModel.class);
         camera = new CameraSession(getApplicationContext());
         speaker = new Speaker(getApplicationContext());
         views.preview.setController(camera.controller);
@@ -91,6 +93,7 @@ public final class MainActivity extends AppCompatActivity {
         views.torch.setOnClickListener(
                 view -> camera.controller.enableTorch(views.torch.isChecked()));
         views.openSettings.setOnClickListener(view -> openSettings());
+        views.server.setOnClickListener(view -> askForServer());
 
         camera.controller.getTorchState().observe(this, torch -> {
             boolean isOn = torch == TorchState.ON;
@@ -189,6 +192,15 @@ public final class MainActivity extends AppCompatActivity {
         photoPicker.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(PickVisualMedia.ImageOnly.INSTANCE)
                 .build());
+    }
+
+    private void askForServer() {
+        FragmentManager fragments = getSupportFragmentManager();
+        // Two quick taps must not open it twice.
+        if (fragments.isStateSaved() || fragments.findFragmentByTag(ServerSheet.TAG) != null) {
+            return;
+        }
+        new ServerSheet().showNow(fragments, ServerSheet.TAG);
     }
 
     private void openSettings() {

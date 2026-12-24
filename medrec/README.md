@@ -29,6 +29,15 @@ Then open this directory in Android Studio, or:
 ./gradlew installDebug -PmrsBaseUrl=http://192.168.1.5:8000    # phone, same network
 ```
 
+The menu button (three lines) points an installed app at a computer on the same Wi-Fi, without
+rebuilding: type that computer's address, such as `192.168.1.5`. Start the backend
+with the same address in `DJANGO_ALLOWED_HOSTS`, so that other devices can reach it:
+
+```powershell
+$env:DJANGO_DEBUG = "1"; $env:DJANGO_ALLOWED_HOSTS = "192.168.1.5"
+python manage.py runserver 0.0.0.0:8000
+```
+
 Set `JAVA_HOME` to a JDK 17, and `ANDROID_HOME` to the SDK. Debug builds allow
 plain HTTP. **Release builds do not**, so give them an HTTPS address.
 
@@ -47,6 +56,7 @@ itself needs a real device and is not covered.
 ```
 app/src/main/java/np/edu/mrs/medrec/
   data/
+    ServerAddress      the address typed in the app, or the built-in one
     MedicineApi        the upload, the CSRF token, statuses to messages
     ScanResult         the backend's parallel fields to a list of Medicine
     Medicine           one medicine, and how its label text is shown
@@ -57,6 +67,7 @@ app/src/main/java/np/edu/mrs/medrec/
     ScannerViewModel   the scan: photo in, medicines or a message out
     CameraSession      CameraX: start, take a photo, light
     ResultSheet        what was found
+    ServerSheet        asks for the server address
     Speaker            text-to-speech: speak, stop, and whether it is speaking
     NameView           a name that shrinks rather than break a word
     ViewfinderView     dimming and corner brackets
@@ -68,6 +79,16 @@ app/src/main/java/np/edu/mrs/medrec/
 **`/api/upload` is CSRF-protected.** The app loads the home page once for the
 `csrftoken` cookie and sends it back with each upload, as the web page does. A
 403 means the token went stale, so it fetches a new one and tries once more.
+
+**The server's address can be changed in the app.** The menu button (three lines) opens a
+sheet from the bottom with one box. An empty box means the address built into the app, and
+the port is 8000 unless one is typed, as in `192.168.1.5:8001`. The address is remembered,
+and saving it says at once whether the server answers. If Django answers 400, the
+app says to add the address to `DJANGO_ALLOWED_HOSTS`.
+
+**The button right of the shutter is the light.** It is hidden if the camera has no flash,
+as in the Android emulator's usual room scene; start the emulator with
+`-camera-back emulated` to see it.
 
 **The response is three parallel fields**, not a list of objects:
 

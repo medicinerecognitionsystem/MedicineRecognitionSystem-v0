@@ -29,6 +29,8 @@ public final class MedicineApi {
     private static final int CONNECT_TIMEOUT_MILLIS = 10_000;
     // The first scan loads the OCR model, which is slow.
     private static final int READ_TIMEOUT_MILLIS = 45_000;
+    private static final int CHECK_CONNECT_TIMEOUT_MILLIS = 4_000;
+    private static final int CHECK_READ_TIMEOUT_MILLIS = 8_000;
 
     private final String baseUrl;
     private final int readTimeoutMillis;
@@ -67,6 +69,30 @@ public final class MedicineApi {
         ScanResult result = ScanResult.fromJson(response.json());
         if (result.medicines().isEmpty()) throw new ScanException(NOTHING_FOUND);
         return result;
+    }
+
+    /** What {@link #check} returns when no server answers. */
+    public static final int UNREACHABLE = -1;
+
+    /**
+     * Loads the home page and returns the HTTP status, or {@link #UNREACHABLE}.
+     * Blocking, like {@link #identify}.
+     */
+    public int check() {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(baseUrl + "/").openConnection();
+            connection.setConnectTimeout(CHECK_CONNECT_TIMEOUT_MILLIS);
+            connection.setReadTimeout(CHECK_READ_TIMEOUT_MILLIS);
+            // A redirect is an answer too, wherever it leads.
+            connection.setInstanceFollowRedirects(false);
+            // Also -1 when the answer is not HTTP.
+            return connection.getResponseCode();
+        } catch (IOException e) {
+            return UNREACHABLE;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     private Response upload(Photo photo) throws ScanException {
