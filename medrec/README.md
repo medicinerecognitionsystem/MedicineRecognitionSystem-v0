@@ -1,14 +1,13 @@
 # MedRec
 
 The Android app for the Django version (v0) of the Medicine Recognition System,
-written in Java. Point the camera at a medicine package; the photo goes to the
-Django backend, which returns what the medicine is used for and who should avoid
-it. That information comes from the FDA's drug labels, through the backend: the
-app itself never talks to the FDA.
+written in Java. Point the camera at a medicine packet, and the app sends the photo to the
+Django server. The server answers with what the medicine is for and who should avoid it, from the
+FDA's drug labels.
 
 Java 17, Android views with Material 3, and CameraX. Runs on Android 9 (API 28)
-and later. The FastAPI version (v1) has
-SwetSandhya instead, in Kotlin and Swift: the same app with another name and icon.
+and later. The FastAPI version (v1) uses
+the same app.
 
 ## Running
 
@@ -103,16 +102,13 @@ as in the Android emulator's usual room scene; start the emulator with
 `ScanResult` zips them into one entry per medicine. A short, missing or
 wrongly-typed field gives a blank section rather than a failed scan.
 
-**Every result is read aloud** with the phone's own text-to-speech, in English
-because the labels are. The button beside the name stops it, or starts it again;
-the next scan speaks again. It also stops when the result is closed or the app is
-left. On Android the button is hidden if the phone has no English voice.
+**Every result is read aloud** in English, with the phone's own text-to-speech. The button beside the name stops it or
+starts it again. It also stops when the result is closed or the app is left. The button is hidden on an Android phone
+without an English voice.
 
-`SpokenResult` turns the label text into sentences: "The medicine you scanned is
-Ibuprofen. It is commonly used as a pain reliever or fever reducer. However, do
-not use it if ..." It adds joining words and leaves nothing out. openFDA runs a
-label's separate points together, so it also puts back a break where a known point
-starts. A point it does not know is read as it came.
+`SpokenResult` turns the label text into sentences: "The medicine you scanned is Ibuprofen. It is commonly used as a pain
+reliever or fever reducer. However, do not use it if ..." It leaves nothing out. openFDA runs the points of a label
+together, so it also puts a break before each point it knows.
 
 ## Design
 
@@ -130,20 +126,15 @@ defined once, in `res/values/colors.xml` and `res/values/themes.xml`.
 
 Every text colour has a contrast of at least 4.5:1 on its background.
 
-**Type.** The platform's own font. The medicine name is the one loud line (32,
-bold); everything else is 14 to 22, told apart by weight before size.
+**Type.** The platform's own font. The medicine name is large and bold (32); everything else is 14 to 22.
 
-**The interface says it, not a sentence.** The viewfinder is live the whole time,
-also behind a result. Brackets show where to aim; they turn orange and breathe
-while scanning. The photo taken sits beside the name, so you can check it is the
-box in your hand. The purpose is a quiet line under the name, and the warning is
-the only block. With several medicines, only the first gets the large name.
+**The screen.** The live camera picture is always there, also behind a result. Brackets show where to aim, and they turn
+orange and move while scanning. The photo is shown beside the name, so you can check that it is the right packet. The
+purpose is in small text under the name, and the warning is the only coloured block. With several medicines, only the
+first gets the large name.
 
-**The camera view is edge to edge with square corners**, like the phone's own
-camera. The brackets are rounded, and one rounded shape inside another looked bad.
+**The camera view** fills the screen and has square corners, like the phone's own camera. Only the brackets are rounded.
 
-Nothing looks like a button unless it is one. Keep messages to a few words.
+Only buttons look like buttons, and messages are a few words long. There is no home screen and no moving scan line.
 
-Still no home screen, and no scan line pulling the eye off the label.
-
-The apps in v1 share this design. Only the name and the icon differ.
+The app in v1 is the same, with the same name and icon.

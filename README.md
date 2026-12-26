@@ -1,53 +1,30 @@
-# Medicine Recognition System — Django implementation
+# Medicine Recognition System v0
 
-Photograph the packaging of a medicine; get back what it is for and what not to
-take it with.
+Take a photo of a medicine packet to see what the medicine is for and who should avoid it.
 
-The application reads the photograph with OCR, fuzzy-matches the text it finds
-against the FDA's list of 22,251 NDC generic names, and looks the matched drug
-up — in a local SQLite table first, and in the openFDA label API only if the
-table has never seen it.
+This is the first version, built with Django and EasyOCR. It has a web page and an Android app,
+[MedRec](medrec/README.md).
 
-## Which version of this project is this?
-
-There are two implementations. This is v0, and it is not the current one.
-
-| | |
+| Version | What is different |
 | --- | --- |
-| **This directory (v0)** | the Django implementation, with MedRec, a Java Android app, in `medrec/`. Complete, tested, runnable. |
-| **`Web/FastAPI/MedicineRecognitionSystem v1/`** | the FastAPI rewrite, with native Kotlin and Swift apps. This is the live one. |
+| v0 (this one) | Django, EasyOCR |
+| [v1](https://github.com/medicinerecognitionsystem/MedicineRecognitionSystem-v1) | FastAPI and our own name matching. Same web page and app |
+| [v2](https://github.com/medicinerecognitionsystem/MedicineRecognitionSystem-v2) | RapidOCR, a new name list, a new page and new apps |
+| [v3](https://github.com/medicinerecognitionsystem/MedicineRecognitionSystem-v3) | Rewritten in C++. The Android app reads the packet on the phone |
 
-The versions share one front end and differ in name and icon:
+On our 143 test photos, v0 named every medicine correctly in 51 (36%). The
+[website](https://medicinerecognitionsystem.github.io) compares all the versions. These figures are provisional,
+because no person has checked the correct answers yet.
 
-| | v0 (Django) | v1 (FastAPI) |
-| --- | --- | --- |
-| Web page | Medicine Recognition System | RxIntel |
-| Phone apps | MedRec (Java) | SwetSandhya (Kotlin, Swift) |
-| Icon | a capsule | a medicine bottle under a magnifying glass |
-
-They share the pipeline and the data, and they diverge in the plumbing. Keep
-this one if you want the Django version; it is not a stub and nothing in it is
-half-finished. What it is not is the place to add features.
-
-One thing that used to be said about this directory is no longer true, and is
-worth stating because it was the stated reason to keep it. Its `review.md`
-claimed the Django version fixed a path-traversal bug the FastAPI rewrite had
-reintroduced, and that this version alone had the regression test for it. The
-rewrite fixed that itself, more thoroughly, and the test here turned out to
-prove nothing — see `review.md` for the evidence.
+**This is not medical advice.** The program can misread a packet or pick the wrong name, and a wrong
+answer looks just like a right one. The label information is for US products, which may differ from
+yours. Always read the packet, and ask a pharmacist or doctor if you are unsure.
 
 ## Requirements
 
-**Python 3.12 exactly — not 3.13 or newer.** `torch`, `opencv-python-headless`
-and `scikit-image` publish no wheels for newer Pythons, so
-`pip install -r requirements.txt` fails partway through with a confusing
-"No matching distribution found". Check `python --version` before anything else.
-`setup.bat` and `setup.sh` check it for you and stop if it is wrong.
-
-Everything else is in `requirements.txt`. The EasyOCR weights are bundled in
-`MRS/model/` (tracked with Git LFS — `git lfs pull` if they are missing), so
-nothing is downloaded at runtime. The network is used only the first time a
-particular drug is looked up.
+- **Python 3.12.** Newer versions do not work, because some of the libraries have no builds for them.
+- **Git LFS**, for the EasyOCR models in `MRS/model/`. If they are missing, run `git lfs pull`.
+- An internet connection, to look up a medicine for the first time.
 
 ## Running it
 
@@ -56,16 +33,18 @@ particular drug is looked up.
 DJANGO_DEBUG=1 python manage.py runserver
 ```
 
-Then open <http://localhost:8000>.
+In PowerShell, the second line is:
 
-**`DJANGO_DEBUG=1` is not optional for local use.** `DEBUG` defaults to *off*,
-so that a deployment which sets no environment variables is not the insecure
-one. With it off, Django redirects every request to `https://`, which nothing is
-serving locally, and asks for a static-files manifest that `collectstatic` has
-not built yet. Both are correct for a deployment and both make `runserver`
-useless. The test suite handles this for itself (see below).
+```powershell
+$env:DJANGO_DEBUG = "1"; python manage.py runserver
+```
 
-Setting up by hand, if you would rather not run the script:
+Then open <http://localhost:8000>. The first scan is slow because the OCR models have to load.
+
+`DJANGO_DEBUG=1` is needed on your own computer. Without it, Django uses its settings for a public
+server and redirects every page to `https://`.
+
+To set it up by hand:
 
 ```bash
 py -3.12 -m venv .venv
@@ -75,30 +54,18 @@ python manage.py migrate
 python manage.py loaddata initial_medicines
 ```
 
-## What it does with a photograph
+## How it works
 
-1. The upload is read into memory and refused if it is empty or over
-   `MAX_UPLOAD_BYTES` (10 MB by default) — Django itself imposes no such limit.
-2. OpenCV decodes it. This, and nothing about the filename, decides whether the
-   upload is an image.
-3. Its MD5 digest is taken **from the uploaded bytes**. That digest is the
-   image's identity for the rest of the request: it names the stored copy in
-   `MRS/media/` and keys the OCR cache in `MRS/cache/`.
-4. If `MRS/cache/<digest>.ocr` exists it is read; otherwise EasyOCR runs and the
-   result is written there. This is why the second upload of the same photograph
-   is immediate, and the first is slow.
-5. Readings below `OCR_MIN_CONFIDENCE` or shorter than `OCR_MIN_TEXT_LENGTH` are
-   dropped; the rest are lowercased.
-6. Each reading is compared against every NDC generic name with
-   `thefuzz.fuzz.ratio`; anything scoring above `DRUG_MATCH_THRESHOLD` is taken
-   as a drug. About 0.2 s for a typical reading.
-7. Each drug is looked up in the `medicines` table, and in openFDA only on a
-   miss — in which case the answer is written back to the table.
+1. The upload is checked: it must be an image of at most 10 MB.
+2. EasyOCR reads the text. The result is saved under the photo's MD5 digest, so the same photo is
+   not read twice.
+3. Unclear and very short readings are dropped.
+4. The rest is compared with the FDA's list of 22,251 generic names, using `thefuzz`. A name that
+   scores above 85 counts as a match.
+5. Each medicine is looked up in the local database. If it is not there, the program asks openFDA and
+   saves the answer.
 
-**The client's filename is logged and then discarded.** It names nothing on
-disk. It used to name everything, and `review.md` describes at length what that
-cost; the short version is that a photograph with a non-ASCII filename was
-answered with a different medicine's warnings.
+Uploads are stored in `MRS/media/` and never deleted, so clear that folder yourself if you need to.
 
 ## The HTTP interface
 
@@ -106,13 +73,12 @@ answered with a different medicine's warnings.
 | --- | --- |
 | `GET /` | the page |
 | `GET /health` | `{"status", "timestamp", "version"}` |
-| `GET /favicon.ico` | redirect to the hashed static asset |
-| `GET /admin/` | Django admin over the cached medicines — `manage.py createsuperuser` first |
-| `POST /api/upload` | the one that does the work |
+| `GET /favicon.ico` | redirects to the icon |
+| `GET /admin/` | Django admin for the saved medicines; run `manage.py createsuperuser` first |
+| `POST /api/upload` | reads a photo |
 
-`POST /api/upload` takes `multipart/form-data` with a `photo` field and is
-CSRF-protected: send the page's `csrfmiddlewaretoken` as an `X-CSRFToken`
-header. The bundled JavaScript already does.
+`POST /api/upload` takes `multipart/form-data` with a `photo` field. It is CSRF-protected, so send the
+page's `csrfmiddlewaretoken` in an `X-CSRFToken` header.
 
 On success:
 
@@ -134,7 +100,7 @@ per medicine found. Every failure is `{"error": "..."}` with one of:
 | 413 | larger than `MAX_UPLOAD_BYTES` |
 | 415 | empty, or bytes OpenCV cannot decode as an image |
 | 422 | decoded fine, but no text, no drug matched, or nothing known about it |
-| 500 | OCR or an unexpected error — the message never contains the exception |
+| 500 | OCR or an unexpected error; the message does not include the exception |
 
 ## Configuration
 
@@ -161,19 +127,12 @@ Deployment is by environment variable:
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | localhost only | comma-separated, **with scheme** |
 | `DJANGO_SECURE_SSL` | `1` | `0` if your host serves plain HTTP |
 
-**On `DJANGO_SECRET_KEY`.** If it is unset, a random key is generated when the
-process starts, and startup logs a warning saying so. Nothing breaks, but
-nothing signed with it survives a restart and no two workers agree — so sessions
-and password-reset links are unreliable until you set it. Set it in any real
-deployment:
+If `DJANGO_SECRET_KEY` is not set, a random key is made each time the server starts, and sessions end
+when it restarts. Set it on any real server:
 
 ```bash
 export DJANGO_SECRET_KEY="$(python -c 'import secrets;print(secrets.token_urlsafe(64))')"
 ```
-
-There used to be a fixed fallback key committed in `settings.py`. Any
-deployment that forgot the variable came up signing session cookies with a key
-that anyone reading this repository could forge.
 
 ## Testing
 
@@ -181,20 +140,12 @@ that anyone reading this repository could forge.
 python manage.py test
 ```
 
-160 tests, about a second, no network and no OCR weights — `easyocr` is imported
-only where it is used, so the suite never loads Torch. A fake reader is injected
-where `easyocr.Reader` would be, which means `ImageProcessor` runs for real:
-the cache is genuinely written to a temporary directory and genuinely read back.
-
-`DJANGO_DEBUG` is not needed here. `config/test_runner.py` turns off the three
-settings that `DEBUG=0` implies and that a test client cannot satisfy, and its
-docstring says which and why.
-
-Where the tests live:
+The 160 tests take about a second. They need no network and no OCR models, because a fake reader takes
+EasyOCR's place.
 
 | File | What it covers |
 | --- | --- |
-| `test_upload_endpoint.py` | the defects this project was fixed for, over HTTP |
+| `test_upload_endpoint.py` | uploads over HTTP, including bugs fixed earlier |
 | `test_views.py` | pages, CSRF, and every status the API can return |
 | `test_uploads.py` | naming and validation on their own |
 | `test_image_processor.py` | the OCR cache, its file format, the filters |
@@ -202,21 +153,15 @@ Where the tests live:
 | `test_drug_information.py` | local-first lookup and the write-back |
 | `test_fda_client.py` | the openFDA response shapes |
 | `test_models.py` | the `Medicine` row and the digest helper |
-| `test_settings.py` | that the insecure defaults are gone |
+| `test_settings.py` | that the default settings are secure |
 
-The page has its own tests, for how label text is shown and spoken. They need
-Node 22 or later and nothing else:
+The web page has its own tests, which need Node 22 or later:
 
 ```bash
 node --test tests/label.test.mjs
 ```
 
-`app.css`, `app.js`, `label.js` and `speaker.js` are byte for byte the same in both
-versions. Change one, and copy it to the other.
-
-Eight of the nine tests in `test_upload_endpoint.py` were confirmed to fail
-against the original code before any of it was changed. That is what makes them
-worth keeping.
+v1 uses the same `app.css`, `app.js`, `label.js` and `speaker.js`. If you change one here, copy it there.
 
 ## Layout
 
@@ -249,47 +194,17 @@ worth keeping.
 └── logs/application.log rotating, 5 MB × 3
 ```
 
-`MRS/cache/` and `MRS/media/` are gitignored working data and grow without
-bound; nothing prunes them. Both are keyed by content, so re-uploading the same
-photograph adds nothing.
+### Rebuilding the name list
 
-### Regenerating the drug name list
-
-`MRS/database/ndc_generic-names.txt` is derived from the FDA's 245 MB NDC dump,
-which is gitignored:
+`MRS/database/ndc_generic-names.txt` comes from the FDA's NDC data, a 245 MB file that is not in the
+repository. Put it in `tools/` as `drug-ndc.json`, then:
 
 ```bash
 cd tools
 python extract_generic_names.py
 ```
 
-The script reads `drug-ndc.json` and writes `ndc_generic-names.txt` in the
-current directory, so run it from inside `tools/` and move the result. The
-shipped list has 22,251 lines and 17,252 distinct ones: the extractor
-lowercases names after de-duplicating them, so names differing only in case
-survive as duplicates. Harmless — it costs a little time per lookup.
-
-## Two things this does not do
-
-**It is not medical advice, and the page does not say so.** It reads packaging
-and repeats what the FDA's label database says. It has no idea whether the
-reading was right, and a bad photograph that OCRs into a real drug name will
-produce a confident answer about the wrong medicine.
-
-**It keeps every photograph it is given.** Uploads are written to `MRS/media/`
-and never deleted.
-
-## The Levenshtein coursework
-
-Earlier versions of this README set out a task: replace `thefuzz` with three
-hand-written Levenshtein implementations in `src/Levenshtein.py`, compare them,
-and write up the analysis.
-
-That was done — in the FastAPI version, not this one. `Web/FastAPI/MedicineRecognitionSystem v1/src/`
-has the iterative, recursive and memoised implementations
-plus a compiled C kernel, `benchmark_levenshtein.py` has the comparison, and
-`tests/test_levenshtein.py` and `tests/test_levenshtein_native.py` cover them.
-Here it only ever existed as an empty placeholder file, which has been removed.
+This writes `ndc_generic-names.txt` in `tools/`. Move it to `MRS/database/`.
 
 ## Troubleshooting
 
@@ -300,16 +215,15 @@ Here it only ever existed as an empty placeholder file, which has been removed.
 | `no such table: medicines` | `python manage.py migrate` |
 | Upload returns 403 | add your origin, with scheme, to `DJANGO_CSRF_TRUSTED_ORIGINS` |
 | `DisallowedHost` | add the hostname to `DJANGO_ALLOWED_HOSTS` |
-| `ModuleNotFoundError: easyocr` on upload, pages fine | expected shape — it is imported lazily; install it |
+| `ModuleNotFoundError: easyocr` on upload, pages fine | install it; it is only loaded when a photo is read |
 | OCR errors about missing weights | confirm the `.pth` files are in `MRS/model/`; `git lfs pull` |
-| `No matching distribution found` during install | you are not on Python 3.12 — delete `.venv`, recreate with `py -3.12 -m venv .venv` |
+| `No matching distribution found` during install | you are not on Python 3.12: delete `.venv`, recreate with `py -3.12 -m venv .venv` |
 | `gunicorn` missing on Windows | expected: pinned `sys_platform != "win32"` |
 | First request very slow | expected: the OCR weights load on first use |
 | Port in use | `python manage.py runserver 8001` |
 
 ## Licence
 
-Free for personal, non-commercial use. You may use, study and modify this
-software for yourself, but you may not use it commercially, and you may not
-share or publish it, in its original form or modified. See [LICENSE](LICENSE)
-for the full terms.
+Free for personal, non-commercial use. You may use, study and modify the software for
+yourself. You may not use it commercially, or share or publish it, modified or not. The full
+terms are in [LICENSE](LICENSE).
