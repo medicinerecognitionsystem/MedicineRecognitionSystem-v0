@@ -13,8 +13,8 @@ This is the first version, built with Django and EasyOCR. It has a web page and 
 | [v3](https://github.com/medicinerecognitionsystem/MedicineRecognitionSystem-v3) | Rewritten in C++. The Android app reads the packet on the phone |
 
 On our 143 test photos, v0 named every medicine correctly in 51 (36%). The
-[website](https://medicinerecognitionsystem.github.io) compares all the versions. These figures are provisional,
-because no person has checked the correct answers yet.
+[website](https://medicinerecognitionsystem.github.io) compares all the versions. Claude, an AI model,
+read the correct answers from the photos, and Manish Majhi then checked all 143.
 
 **This is not medical advice.** The program can misread a packet or pick the wrong name, and a wrong
 answer looks just like a right one. The label information is for US products, which may differ from
